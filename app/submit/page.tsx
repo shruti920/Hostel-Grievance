@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+import { useSession, signIn } from "next-auth/react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -13,6 +14,10 @@ import { CreateComplaint } from "@/lib/actions"
 
 export default function Complain() {
   const router = useRouter()
+  const { data: session } = useSession()
+  const [isLoading, setIsLoading] = useState(true)
+  
+  // Define ALL state hooks FIRST (before any conditionals)
   const [formData, setFormData] = useState<Complaint>({
     category: "",
     type: "",
@@ -20,6 +25,24 @@ export default function Complain() {
     image: "",
   })
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  
+  // Check authentication on mount
+  useEffect(() => {
+    if (!session) {
+      // Not logged in - redirect to Google signin
+      signIn("google")
+      return
+    }
+    setIsLoading(false)
+  }, [session])
+
+  if (isLoading || !session) {
+    return (
+      <div className="min-h-screen bg-[#FFFFFF] mt-16 flex items-center justify-center">
+        <p className="text-[#192438] text-lg">Redirecting to login...</p>
+      </div>
+    )
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
