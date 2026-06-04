@@ -122,7 +122,8 @@ export async function checkExistence(email: string){
         hostel: hostel,
         studentName,
         rollNumber,
-        roomNumber
+        roomNumber,
+        status: "Pending"
     }
 
     )

@@ -27,7 +27,8 @@ export function ComplaintCard({
   roomNumber,
   complaintId,
 }: ComplaintCardProps) {
-  const [status, setStatus] = useState(initialStatus);
+  // Default to "Pending" if status is missing (for old complaints)
+  const [status, setStatus] = useState(initialStatus || "Pending");
   const [isQueryDialogOpen, setQueryDialogOpen] = useState(false);
   const [queryText, setQueryText] = useState("");
 
@@ -84,14 +85,13 @@ export function ComplaintCard({
         <div className="flex justify-between items-start mb-4">
           <h3 className="text-4xl font-bold text-[#192438]">{category}</h3>
           <Badge
-            variant="outline"
-            className={`
-              ${status === "Pending" ? "bg-[#F5D0A9] border-[#D4A76A] text-[#8B6F47]" : ""}
-              ${status === "Solved-by-Hostel" ? "bg-[#0093DD] text-white" : ""}
-              ${status === "Resolved" ? "bg-green-100 border-green-500 text-green-700" : ""}
-              ${status === "Not-Resolved" ? "bg-red-100 border-red-500 text-red-700" : ""}
-              px-4 py-2 text-sm font-medium rounded-full
-            `}
+            className={`px-4 py-2 text-sm font-medium rounded-full border-2 ${
+              status === "Pending" ? "bg-[#F5D0A9] border-[#D4A76A] text-[#8B6F47]" : 
+              status === "Solved-by-Hostel" ? "bg-[#0093DD] border-[#0093DD] text-white" : 
+              status === "Resolved" ? "bg-green-500 border-green-500 text-white" : 
+              status === "Not-Resolved" ? "bg-red-500 border-red-500 text-white" : 
+              "bg-gray-300 border-gray-300 text-gray-700"
+            }`}
           >
             {status}
           </Badge>
@@ -111,17 +111,20 @@ export function ComplaintCard({
       </div>
 
       {/* Resolve/Unresolve or Query Buttons */}
-      <div className="p-4 flex justify-end space-x-2 bg-[#FFFFFF]">
-        {status === "Solved-by-Hostel" ? (
+      <div className="p-4 flex justify-end gap-2 bg-[#FFFFFF]">
+        {status === "Solved-by-Hostel" && (
           <>
-            <Button onClick={handleResolve} className="bg-green-600 text-white hover:bg-green-700">
-              Resolved
+            <Button onClick={handleResolve} className="bg-green-600 text-white hover:bg-green-700 px-6 py-2">
+              Mark Resolved
             </Button>
-            <Button onClick={handleQuery} className="bg-yellow-600 text-white hover:bg-yellow-700">
-              Not-Resolved | Raise Query
+            <Button onClick={handleQuery} className="bg-yellow-600 text-white hover:bg-yellow-700 px-6 py-2">
+              Raise Query
             </Button>
           </>
-        ) : null}
+        )}
+        {status !== "Solved-by-Hostel" && status !== "Resolved" && (
+          <span className="text-sm text-gray-500">Awaiting hostel action...</span>
+        )}
       </div>
 
       {/* Query Dialog */}
