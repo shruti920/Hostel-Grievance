@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Hostel Grievance Portal
 
-## Getting Started
+**A centralised complaint submission and tracking system for IIT Bhubaneswar hostels.**
 
-First, run the development server:
+[Live portal](https://hostelgrievance.webnd-iitbbs.in)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![Next.js](https://img.shields.io/badge/Next.js-18181B?style=flat-square&logo=nextdotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white) ![Appwrite](https://img.shields.io/badge/Appwrite-F02E65?style=flat-square&logo=appwrite&logoColor=white) ![NextAuth](https://img.shields.io/badge/NextAuth-475569?style=flat-square)
+
+## Overview
+
+Students can submit hostel complaints and follow their progress. Hall-level staff and wardens have dedicated tracking views, so grievances can be handled at the appropriate level. The project is intended to support an institute-wide student population rather than relying on informal complaint handoffs.
+
+## Workflow
+
+```mermaid
+flowchart LR
+    A["Student"] --> B["Google sign-in"]
+    B --> C["Submit grievance"]
+    C --> D[("Appwrite collections")]
+    D --> E["Hall tracking"]
+    D --> F["Warden tracking"]
+    D --> G["Chief warden tracking"]
+    E --> D
+    D --> H["Student status view"]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Student onboarding, complaint submission and tracking.
+- Dedicated hall, warden and chief warden tracking pages.
+- Google OAuth through NextAuth.
+- Server-side complaint actions for resolution, reopening and hostel-specific retrieval.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Repository stack
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+This public codebase uses Next.js App Router, TypeScript, NextAuth and the Appwrite Node SDK. It documents the implementation in this repository, which may differ from other deployment versions.
 
-## Learn More
+| Path | Purpose |
+| --- | --- |
+| [app/submit](app/submit) | Grievance submission |
+| [app/track](app/track) | Student tracking |
+| [app/hall-track](app/hall-track) | Hall tracking |
+| [app/warden-track](app/warden-track) | Warden tracking |
+| [app/chief-warden-track](app/chief-warden-track) | Chief warden tracking |
+| [app/api](app/api) | API routes |
+| [lib/actions.ts](lib/actions.ts) | User and complaint actions |
+| [lib/auth.ts](lib/auth.ts) | OAuth configuration |
+| [lib/appwrite.config.ts](lib/appwrite.config.ts) | Appwrite client configuration |
 
-To learn more about Next.js, take a look at the following resources:
+## Local development
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+git clone https://github.com/shruti920/Hostel-Grievance.git
+cd Hostel-Grievance
+npm ci
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+Before exercising authenticated features, configure a separate development Google OAuth application and Appwrite project. Review the environment variables in `lib/auth.ts` and `lib/actions.ts`, including `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `DATABASE_ID`, `USERS_COLLECTION_ID` and `COMPLAINTS_COLLECTION_ID`. Configure the Appwrite client for your development project. Never reuse institutional credentials or real student data in a local demo.
 
-## Deploy on Vercel
+Open http://localhost:3000. Use `npm run build` to check the production build.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Privacy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+This is institutional software. Use synthetic complaints when demonstrating the project and do not publish student records, credentials or internal administrative screenshots.
